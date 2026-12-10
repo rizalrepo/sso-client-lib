@@ -14,13 +14,13 @@ Plus manual copy routes ke `routes/web.php`.
 ## Solusi (v2.1.0+)
 
 ```bash
-composer require rizalrepo/sso-client:^2.1
+composer require rizalrepo/sso-client:^3.0
 ```
 
 ServiceProvider otomatis:
 
 1. **mergeConfigFrom** — config `sso.*` dari package
-2. **loadRoutesFrom** — routes `/sso/login`, `/callback`, dll.
+2. **loadRoutesFrom** — routes di bawah prefix `/sso`, termasuk `/sso/login` dan `/sso/callback`.
 
 Tidak perlu `vendor:publish` untuk setup dasar.
 
@@ -44,8 +44,12 @@ php artisan sso:install --force
 SSO_URL=https://sirisa.unism.ac.id
 SSO_CLIENT_ID=your-uuid
 SSO_CLIENT_SECRET=your-secret
-SSO_CALLBACK_URL=https://your-app.example.com/callback
+SSO_CALLBACK_URL=https://your-app.example.com/sso/callback
+SSO_ROUTE_PREFIX=sso
+SSO_SCOPE=read-user
 ```
+
+Perbarui Redirect URI OAuth client di UNISM SSO ke URL callback baru. Jika memakai URL lama, set `SSO_CALLBACK_URL` ke URL tersebut dan samakan route dengan `SSO_ROUTE_PREFIX`.
 
 ## Kapan perlu publish?
 
@@ -60,8 +64,8 @@ php artisan vendor:publish --tag=sso-config
 | `config/sso.php` | Override default config |
 | `app/Http/Controllers/SSO/SSOController.php` | Custom logic (extends package) |
 
-Set `SSO_REGISTER_ROUTES=false` jika pakai routes sendiri.
+Set `SSO_REGISTER_ROUTES=false` jika pakai routes sendiri. Prefix default `/sso`; ubah dengan `SSO_ROUTE_PREFIX` dan daftarkan callback URL yang sama persis di OAuth client UNISM SSO.
 
 ## PHP native
 
-Package sama — `composer require rizalrepo/sso-client`. Pakai class `Rizalrepo\SsoClient\SSOClient` langsung; ServiceProvider tidak di-boot di luar Laravel.
+Paket yang sama mendukung CodeIgniter, Flight, Slim, dan plain PHP. Gunakan class `Rizalrepo\SsoClient\SSOClient`; ServiceProvider Laravel tidak di-boot di framework lain. Hubungkan `state`, callback, token, dan login lokal ke session dan controller framework.

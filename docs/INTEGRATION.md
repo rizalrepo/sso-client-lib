@@ -43,11 +43,11 @@ GET {SSO_URL}/oauth/authorize
   ?client_id={CLIENT_ID}
   &redirect_uri={CALLBACK_URL}
   &response_type=code
-  &scope=access-user
+  &scope=read-user
   &state={RANDOM_STATE}
 ```
 
-Store `state` in session; validate on callback. Optional: `&role_id={id}` from SSO portal.
+Store `state` in the server-side session and validate it once on callback. `read-user` is enough to authenticate and read the profile. Use `read-user write-user` only when the client also manages users. `access-user` remains available for older integrations and grants full user-management access. Optional: `&role_id={id}` from SSO portal.
 
 ### Step 2 — Token exchange
 
@@ -100,9 +100,11 @@ OAuth endpoints (`/oauth/*`) are not in the OpenAPI spec — implement Steps 1�
 
 | Scope | Access |
 |-------|--------|
-| `access-user` | Full access (legacy default) |
+| `access-user` | Full access (legacy compatibility) |
 | `read-user` | GET user endpoints |
 | `write-user` | POST/PUT/DELETE user management |
+
+The PHP and JavaScript SDKs request `read-user` by default. Configure `scope` as `read-user write-user` when the application calls user-management endpoints.
 
 ## Multi-role users
 

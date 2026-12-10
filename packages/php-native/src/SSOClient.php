@@ -11,8 +11,9 @@ class SSOClient
     private string $clientId;
     private string $clientSecret;
     private string $callbackUrl;
+    private string $scope;
 
-    /** @param array{serverUrl: string, clientId: string, clientSecret: string, callbackUrl: string} $config */
+    /** @param array{serverUrl: string, clientId: string, clientSecret: string, callbackUrl: string, scope?: string} $config */
     public function __construct(array $config)
     {
         foreach (['serverUrl', 'clientId', 'clientSecret', 'callbackUrl'] as $key) {
@@ -25,6 +26,7 @@ class SSOClient
         $this->clientId = $config['clientId'];
         $this->clientSecret = $config['clientSecret'];
         $this->callbackUrl = $config['callbackUrl'];
+        $this->scope = trim($config['scope'] ?? 'read-user') ?: 'read-user';
     }
 
     public function generateState(): string
@@ -43,7 +45,7 @@ class SSOClient
             'client_id' => $this->clientId,
             'redirect_uri' => $this->callbackUrl,
             'response_type' => 'code',
-            'scope' => 'access-user',
+            'scope' => $this->scope,
             'state' => $state,
         ];
 

@@ -2,6 +2,29 @@
 
 All notable changes are documented here. Format: [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.0.0] - 2026-12-10
+
+### Added
+
+- PHP native guide for CodeIgniter and Flight integration.
+- Configurable OAuth scope in PHP and JavaScript clients.
+- Configurable Laravel route prefix, with `/sso` as the default.
+
+### Changed
+
+- PHP and JavaScript clients request `read-user` by default. User-management calls require `read-user write-user`.
+- Laravel callback default changed to `/sso/callback`; update the OAuth redirect URI registered in UNISM SSO.
+- Laravel package no longer registers a route for `/`.
+- PHP Laravel creates first-login local users with the SSO email and a random password hash, then regenerates the session ID.
+- JavaScript package is server-side only. Browser imports now resolve to an entry that throws instead of exposing the client implementation.
+- Production SSO URL is the PHP Laravel default. Set `SSO_URL` explicitly for development.
+
+### Fixed
+
+- Completed the PHP native login example with state creation, single-use validation, and logout client setup.
+- Escaped SSO profile values in the JavaScript HTML example.
+- Documented the PHP stream-wrapper requirement `allow_url_fopen`.
+
 ## [2.2.0] - 2026-07-14
 
 ### Added

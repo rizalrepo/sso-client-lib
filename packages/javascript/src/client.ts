@@ -3,6 +3,7 @@ export interface SSOConfig {
 	clientId: string;
 	clientSecret: string;
 	callbackUrl: string;
+	scope?: string;
 }
 
 export interface SSOUser {
@@ -21,18 +22,20 @@ export interface SSOUser {
 	}>;
 }
 
-/** OAuth2 HTTP client for UNISM SSO (Node 18+, Bun, Deno, browser). */
+/** Server-side OAuth2 HTTP client for UNISM SSO (Node 18+, Bun, and Deno). */
 export class SSOClient {
 	private readonly serverUrl: string;
 	private readonly clientId: string;
 	private readonly clientSecret: string;
 	private readonly callbackUrl: string;
+	private readonly scope: string;
 
 	constructor(config: SSOConfig) {
 		this.serverUrl = config.serverUrl.replace(/\/$/, "");
 		this.clientId = config.clientId;
 		this.clientSecret = config.clientSecret;
 		this.callbackUrl = config.callbackUrl;
+		this.scope = config.scope?.trim() || "read-user";
 	}
 
 	generateState(): string {
@@ -48,7 +51,7 @@ export class SSOClient {
 			client_id: this.clientId,
 			redirect_uri: this.callbackUrl,
 			response_type: "code",
-			scope: "access-user",
+			scope: this.scope,
 			state,
 		});
 		if (roleId != null) params.set("role_id", String(roleId));

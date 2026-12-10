@@ -1,6 +1,8 @@
 # `@rizalrepo/sso-client`
 
-OAuth2 client for UNISM SSO (Express, Next.js API routes, etc.).
+Server-side OAuth2 client for UNISM SSO (Node.js, Bun, Deno, Express, and Next.js API routes).
+
+This package contains a client secret and must not run in a browser. Browser bundlers resolve it to an entry that throws an error. Keep the access token in a server-side session and let browser code call your backend.
 
 ```bash
 npm install @rizalrepo/sso-client
@@ -47,6 +49,7 @@ const sso = new SSOClient({
   clientId: process.env.SSO_CLIENT_ID!,
   clientSecret: process.env.SSO_CLIENT_SECRET!,
   callbackUrl: process.env.SSO_CALLBACK_URL!,
+  scope: process.env.SSO_SCOPE ?? "read-user",
 });
 
 app.use(session({ secret: process.env.SESSION_SECRET!, resave: false, saveUninitialized: false }));
@@ -58,8 +61,15 @@ app.get("/sso/login", (req, res) => {
 });
 
 app.get("/callback", async (req, res) => {
-  if (req.query.state !== req.session.oauthState) return res.status(400).send("Invalid state");
-  const token = await sso.exchangeCodeForToken(req.query.code as string);
+  const state = req.query.state;
+  const code = req.query.code;
+  const expectedState = req.session.oauthState;
+  delete req.session.oauthState;
+  if (typeof state !== "string" || state !== expectedState || typeof code !== "string") {
+    return res.status(400).send("Invalid SSO callback");
+  }
+
+  const token = await sso.exchangeCodeForToken(code);
   const user = await sso.getUser(token.access_token);
 
   req.session.user = {
@@ -76,9 +86,18 @@ app.get("/dashboard", (req, res) => {
   const u = req.session.user;
   if (!u) return res.redirect("/sso/login");
 
+  const htmlEntities: Record<string, string> = {
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  };
+  const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (character) => htmlEntities[character]);
+
   res.send(`
-    <img src="${u.avatar}" alt="${u.name}" width="48">
-    <p>${u.username} — ${u.name}</p>
+    <img src="${escapeHtml(u.avatar)}" alt="${escapeHtml(u.name)}" width="48">
+    <p>${escapeHtml(u.username)} — ${escapeHtml(u.name)}</p>
     <a href="${sso.ssoUrl("profile")}">Edit Profile</a>
     <a href="${sso.ssoUrl("edit-password")}">Edit Password</a>
     ${u.countAccess > 1 ? `<a href="${sso.ssoUrl("portal")}">Portal</a>` : ""}

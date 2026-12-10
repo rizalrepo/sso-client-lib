@@ -3,17 +3,18 @@
 use Illuminate\Support\Facades\Route;
 use Rizalrepo\SsoClient\Http\Controllers\SSOController;
 
-Route::controller(SSOController::class)->group(function () {
-    Route::get('/', 'ssoPage');
-    Route::get('/sso/login', 'getLogin')->name('sso.login');
-    Route::get('/callback', 'getCallback')->name('sso.callback');
-    Route::get('/sso/connect', 'connectUser')->name('sso.connect');
+Route::prefix(config('sso.route_prefix', 'sso'))
+    ->controller(SSOController::class)
+    ->group(function () {
+        Route::get('/login', 'getLogin')->name('sso.login');
+        Route::get('/callback', 'getCallback')->name('sso.callback');
+        Route::get('/connect', 'connectUser')->name('sso.connect');
 
-    Route::middleware('auth')->group(function () {
-        Route::get('/sso/logout', 'logout')->name('sso.logout');
-        Route::get('/sso/portal', 'portal')->name('sso.portal');
-        Route::get('/sso/leave-impersonate', 'leaveImpersonate')->name('sso.leave-impersonate');
-        Route::get('/sso/profile', 'editProfile')->name('sso.profile');
-        Route::get('/sso/edit-password', 'editPassword')->name('sso.edit-password');
+        Route::middleware('auth')->group(function () {
+            Route::get('/logout', 'logout')->name('sso.logout');
+            Route::get('/portal', 'portal')->name('sso.portal');
+            Route::get('/leave-impersonate', 'leaveImpersonate')->name('sso.leave-impersonate');
+            Route::get('/profile', 'editProfile')->name('sso.profile');
+            Route::get('/edit-password', 'editPassword')->name('sso.edit-password');
+        });
     });
-});

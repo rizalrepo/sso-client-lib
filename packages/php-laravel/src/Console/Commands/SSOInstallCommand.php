@@ -24,7 +24,10 @@ class SSOInstallCommand extends Command
         $this->line('SSO_URL=');
         $this->line('SSO_CLIENT_ID=');
         $this->line('SSO_CLIENT_SECRET=');
-        $this->line('SSO_CALLBACK_URL=' . rtrim(config('app.url'), '/') . '/callback');
+        $this->line('SSO_SCOPE=read-user');
+        $this->line('SSO_ROUTE_PREFIX=sso');
+        $this->line('SSO_REGISTER_ROUTES=true');
+        $this->line('SSO_CALLBACK_URL=' . config('sso.callbackUrl'));
         $this->newLine();
         $this->line('Then visit `GET /sso/login` to start the flow.');
 

@@ -3,13 +3,13 @@
 ## Satu perintah
 
 ```bash
-composer require rizalrepo/sso-client:^2.2
+composer require rizalrepo/sso-client:^3.0
 ```
 
 Setelah install, Laravel **otomatis** mendaftarkan:
 
 - **Config** `sso.*` (via `mergeConfigFrom`)
-- **Routes** SSO (`/sso/login`, `/callback`, `/sso/connect`, `/sso/leave-impersonate`, dll.)
+- **Routes** SSO di bawah prefix `/sso` (`/sso/login`, `/sso/callback`, `/sso/connect`, dll.)
 
 Tambahkan env di `.env`:
 
@@ -17,7 +17,9 @@ Tambahkan env di `.env`:
 SSO_URL=https://sirisa.unism.ac.id
 SSO_CLIENT_ID=your-uuid
 SSO_CLIENT_SECRET=your-secret
-SSO_CALLBACK_URL=https://your-app.example.com/callback
+SSO_CALLBACK_URL=https://your-app.example.com/sso/callback
+SSO_ROUTE_PREFIX=sso
+SSO_SCOPE=read-user
 ```
 
 Pastikan route `home` ada (redirect setelah login).
@@ -65,9 +67,8 @@ SSO_USER_MODEL=App\Models\CustomUser
 
 | Method | URI | Name |
 |--------|-----|------|
-| GET | `/` | — |
 | GET | `/sso/login` | `sso.login` |
-| GET | `/callback` | `sso.callback` |
+| GET | `/sso/callback` | `sso.callback` |
 | GET | `/sso/connect` | `sso.connect` |
 | GET | `/sso/logout` | `sso.logout` (auth) |
 | GET | `/sso/portal` | `sso.portal` (auth) |
@@ -134,10 +135,16 @@ After `connectUser()`, data comes from two places:
 
 After the user edits profile on SSO and returns to your app, refresh avatar/session if needed (re-login or middleware that calls `GET /api/user`).
 
+The default route prefix is `/sso`, so the package does not claim the application's `/` route. Set `SSO_ROUTE_PREFIX` and `SSO_CALLBACK_URL` together if you need another path. The callback URL must exactly match the OAuth redirect URI registered in UNISM SSO.
+
+The default authorization scope is `read-user`. Set `SSO_SCOPE="read-user write-user"` when using the user-management methods below. Avoid `access-user` unless the client needs its full legacy permissions.
+
 ## Users migration
 
 ```php
 $table->string('username')->unique();
+$table->string('email')->unique();
+$table->string('password');
 $table->string('phone')->unique();
 $table->char('prodi', 5)->nullable();
 $table->bigInteger('oauth_client_role_id');
@@ -154,5 +161,7 @@ app(SSOController::class)->createUserOnServer([...]);
 app(SSOController::class)->updateUserOnServer([...]);
 app(SSOController::class)->deleteUserOnServer([...]);
 ```
+
+New local users receive the email from SSO and a random password hash they cannot use to sign in directly. The app still needs its normal `email` and `password` columns plus the SSO-specific columns above.
 
 See [INTEGRATION.md](../../docs/INTEGRATION.md) · [root README](../../README.md)

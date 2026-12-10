@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Rizalrepo\SsoClient\SSOClient;
 
@@ -20,6 +21,7 @@ class SSOController extends Controller
             'clientId'     => Config::get('sso.clientId'),
             'clientSecret' => Config::get('sso.clientSecret'),
             'callbackUrl'  => Config::get('sso.callbackUrl'),
+            'scope'        => Config::get('sso.scope', 'read-user'),
         ]);
     }
 
@@ -36,11 +38,6 @@ class SSOController extends Controller
     private function userModel(): string
     {
         return config('sso.user_model', \App\Models\User::class);
-    }
-
-    public function ssoPage()
-    {
-        return redirect(Config::get('sso.serverUrl'));
     }
 
     public function getLogin(Request $request)
@@ -112,6 +109,8 @@ class SSOController extends Controller
             $user = new $userClass;
             $user->name = $userArray['name'];
             $user->username = $userArray['username'];
+            $user->email = $userArray['email'] ?? null;
+            $user->password = Hash::make(bin2hex(random_bytes(32)));
             $user->phone = $userArray['phone'];
             $user->prodi = $userArray['prodi'] ?: null;
             $user->email_verified_at = $userArray['email_verified_at'];
@@ -127,6 +126,7 @@ class SSOController extends Controller
         }
 
         Auth::login($user);
+        $request->session()->regenerate();
 
         return redirect()->route('home');
     }

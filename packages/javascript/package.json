@@ -1,22 +1,31 @@
 {
 	"name": "@rizalrepo/sso-client",
-	"version": "2.0.2",
-	"description": "UNISM SSO client SDK — OAuth2 (Node 18+, Bun, Deno, browser)",
+	"version": "3.0.0",
+	"description": "UNISM SSO OAuth2 client for server-side Node.js, Bun, and Deno",
 	"type": "module",
 	"main": "./dist/client.js",
 	"types": "./dist/client.d.ts",
 	"exports": {
 		".": {
 			"types": "./dist/client.d.ts",
+			"browser": "./dist/browser.js",
 			"import": "./dist/client.js"
 		}
 	},
-	"files": ["dist"],
+	"browser": "./dist/browser.js",
+	"files": [
+		"dist"
+	],
 	"scripts": {
 		"build": "tsc",
 		"prepublishOnly": "npm run build"
 	},
-	"keywords": ["unism", "sso", "oauth2", "passport"],
+	"keywords": [
+		"unism",
+		"sso",
+		"oauth2",
+		"passport"
+	],
 	"license": "MIT",
 	"repository": {
 		"type": "git",
@@ -31,6 +40,7 @@
 		"access": "public"
 	},
 	"devDependencies": {
+		"@types/node": "^26.1.2",
 		"typescript": "^5.4.0"
 	},
 	"engines": {
